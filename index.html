@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Bryggeri58 - Experimentellt bryggeri på Torsvikssvängen 58, Lidingö">
+    <title>Bryggeri58 - Något brygger på Torsvikssvängen</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #0f1419;
+            --secondary-dark: #1a1f2e;
+            --accent-coral: #ff6b6b;
+            --accent-sage: #95a99c;
+            --accent-gold: #f4d03f;
+            --text-primary: #ffffff;
+            --text-secondary: #d1d5db;
+            --text-muted: #9ca3af;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-hover: rgba(255, 255, 255, 0.15);
+            
+            --font-serif: 'Cormorant Garamond', serif;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            
+            --space-xs: clamp(0.5rem, 1vw, 0.75rem);
+            --space-sm: clamp(1rem, 2vw, 1.5rem);
+            --space-md: clamp(1.5rem, 3vw, 2.5rem);
+            --space-lg: clamp(2rem, 4vw, 3.5rem);
+            --space-xl: clamp(3rem, 6vw, 5rem);
+            
+            --transition-smooth: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-bounce: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            --transition-fast: all 0.3s ease-out;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-dark) 100%);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Top Banner */
+        .top-banner {
+            background: linear-gradient(90deg, var(--accent-coral), var(--accent-gold));
+            color: var(--primary-dark);
+            text-align: center;
+            padding: 12px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            font-size: 14px;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: linear-gradient(180deg, var(--primary-dark) 0%, transparent 100%);
+            backdrop-filter: blur(20px);
+            transition: var(--transition-smooth);
+        }
+
+        .nav.scrolled {
+            background: rgba(15, 20, 25, 0.95);
+            backdrop-filter: blur(30px);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--space-md) var(--space-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-family: var(--font-serif);
+            font-size: clamp(18px, 2vw, 24px);
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            opacity: 0;
+            transform: translateX(-30px);
+            animation: slideInLeft 1s ease-out 0.2s forwards;
+        }
+
+        .nav-tagline {
+            font-size: clamp(12px, 1.2vw, 16px);
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            color: var(--accent-coral);
+            opacity: 0;
+            transform: translateX(30px);
+            animation: slideInRight 1s ease-out 0.4s forwards;
+        }
+
+        /* Page indicators */
+        .page-indicators {
+            position: fixed;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 500;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .page-dot {
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--text-muted);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            position: relative;
+        }
+
+        .page-dot.active {
+            border-color: var(--accent-coral);
+            background: var(--accent-coral);
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.4);
+        }
+
+        /* Sections */
+        .section {
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: var(--transition-smooth);
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 var(--space-lg);
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-dark) 100%);
+            position: relative;
+            overflow: hidden;
+            padding-top: 60px;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 107, 107, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(244, 208, 63, 0.05) 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-xl);
+            align-items: center;
+            min-height: 100vh;
+            padding: var(--space-xl) 0;
+        }
+
+        .hero-text {
+            opacity: 0;
+            transform: translateX(-50px);
+            animation: slideInLeft 1.2s ease-out 0.8s forwards;
+        }
+
+        .hero-label {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--accent-coral), var(--accent-gold));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: clamp(14px, 1.5vw, 18px);
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            margin-bottom: var(--space-sm);
+            text-transform: uppercase;
+        }
+
+        .hero-title {
+            font-family: var(--font-serif);
+            font-size: clamp(4rem, 12vw, 9rem);
+            font-weight: 300;
+            line-height: 0.9;
+            margin-bottom: var(--space-md);
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-sage) 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(16px, 2vw, 20px);
+            color: var(--accent-coral);
+            font-weight: 500;
+            margin-bottom: var(--space-lg);
+            letter-spacing: 0.05em;
+        }
+
+        .hero-description {
+            font-size: clamp(16px, 1.8vw, 20px);
+            line-height: 1.7;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-xl);
+            max-width: 600px;
+            font-weight: 300;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+            margin-bottom: var(--space-lg);
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 16px;
+            transition: var(--transition-bounce);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-coral) 0%, var(--accent-gold) 100%);
+            color: var(--primary-dark);
+            box-shadow: 0 8px 30px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--glass);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        /* Hero visual */
+        .hero-visual {
+            position: relative;
+            opacity: 0;
+            transform: translateX(50px);
+            animation: slideInRight 1.2s ease-out 1s forwards;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .product-showcase {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1;
+            background: radial-gradient(circle, rgba(255, 107, 107, 0.1) 0%, transparent 70%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .beer-glass {
+            width: 200px;
+            height: 300px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            border-radius: 0 0 40% 40%;
+            position: relative;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+        }
+
+        .beer-glass::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 75%;
+            background: linear-gradient(180deg, rgba(244, 208, 63, 0.3) 0%, rgba(244, 208, 63, 0.6) 100%);
+            animation: pour 3s ease-out infinite;
+        }
+
+        @keyframes pour {
+            0%, 100% { height: 75%; }
+            50% { height: 80%; }
+        }
+
+        /* Specs expansion */
+        .specs-expansion {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1), 
+                        opacity 0.4s ease, 
+                        padding 0.4s ease;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            margin-top: 0;
+        }
+
+        .specs-expansion.active {
+            max-height: 800px;
+            opacity: 1;
+            padding: var(--space-lg);
+            margin-top: var(--space-lg);
+        }
+
+        .specs-title {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            color: var(--accent-coral);
+            margin-bottom: var(--space-md);
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+
+        .spec-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition-fast);
+        }
+
+        .spec-icon {
+            width: 24px;
+            height: 24px;
+            color: var(--accent-coral);
+        }
+
+        .spec-content {
+            flex: 1;
+        }
+
+        .spec-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .spec-value {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        /* Second beer section */
+        .second-beer {
+            background: linear-gradient(135deg, var(--secondary-dark) 0%, #1e3a2b 100%);
+            position: relative;
+        }
+
+        .second-beer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(149, 169, 156, 0.1) 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        .second-beer-content {
+            position: relative;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-xl);
+            align-items: center;
+        }
+
+        /* About Section */
+        .about {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #2a1810 100%);
+            position: relative;
+        }
+
+        .about-content {
+            text-align: center;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .about-title {
+            font-family: var(--font-serif);
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 300;
+            margin-bottom: var(--space-lg);
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-gold) 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .about-text {
+            font-size: clamp(18px, 2vw, 22px);
+            line-height: 1.8;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-xl);
+            font-weight: 300;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+
+        .contact-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: var(--space-lg);
+            text-align: left;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-coral), var(--accent-gold), var(--accent-sage));
+        }
+
+        .contact-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .contact-title {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            color: var(--accent-coral);
+            margin-bottom: var(--space-sm);
+        }
+
+        .contact-info {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .contact-info a {
+            color: var(--accent-gold);
+            text-decoration: none;
+            transition: var(--transition-fast);
+        }
+
+        .contact-info a:hover {
+            color: var(--text-primary);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-md);
+        }
+
+        .social-link {
+            width: 50px;
+            height: 50px;
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: var(--transition-bounce);
+        }
+
+        .social-link:hover {
+            background: var(--accent-coral);
+            transform: scale(1.2) rotate(10deg);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        /* Animations */
+        @keyframes slideInLeft {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-content,
+            .second-beer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: var(--space-lg);
+            }
+
+            .page-indicators {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                padding: var(--space-sm) var(--space-md);
+            }
+
+            .hero-cta {
+                justify-content: center;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Banner -->
+    <div class="top-banner">
+        EXPERIMENTELLT BRYGGERI • Provningar efter överenskommelse • Instagram @bryggeri58
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav" id="nav">
+        <div class="nav-container">
+            <div class="nav-brand">Bryggeri58</div>
+            <div class="nav-tagline">Något brygger på Torsvikssvängen</div>
+        </div>
+    </nav>
+
+    <!-- Page Indicators -->
+    <div class="page-indicators">
+        <div class="page-dot active" data-section="hero"></div>
+        <div class="page-dot" data-section="second-beer"></div>
+        <div class="page-dot" data-section="about"></div>
+    </div>
+
+    <!-- Hero Section - LOMA -->
+    <section class="section hero visible" id="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <div class="hero-label">Limiterad Batch</div>
+                    <h1 class="hero-title">LOMA</h1>
+                    <div class="hero-subtitle">Varmjäst ljus lager • Batch #001</div>
+                    <p class="hero-description">
+                        Ett lyckligt misstag blev vår signatur. När kylaren svek mitt i sommarvärmen skapades något unikt - en varmjäst ljus lager med överraskande toner av ananas och tropisk frukt. Endast tillgänglig för provning på Torsvikssvängen 58.
+                    </p>
+                    <div class="hero-cta">
+                        <button class="btn btn-primary" onclick="toggleSpecs('loma')" id="loma-btn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="m9 12 2 2 4-4"/>
+                            </svg>
+                            <span>Tekniska detaljer</span>
+                        </button>
+                        <a href="#second-beer" class="btn btn-secondary">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="m9 18 6-6-6-6"/>
+                            </svg>
+                            Nästa batch
+                        </a>
+                    </div>
+                    
+                    <!-- Specs expansion för LOMA -->
+                    <div class="specs-expansion" id="loma-specs">
+                        <h3 class="specs-title">LOMA - Teknisk profil</h3>
+                        <div class="specs-grid">
+                            <div class="spec-item">
+                                <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                </svg>
+                                <div class="spec-content">
+                                    <div class="spec-label">Alkoholhalt</div>
+                                    <div class="spec-value">4.6% ABV</div>
+                                </div>
+                            </div>
+                            <div class="spec-item">
+                                <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <div class="spec-content">
+                                    <div class="spec-label">Bitterhet</div>
+                                    <div class="spec-value">15 IBU</div>
+                                </div>
+                            </div>
+                            <div class="spec-item">
+                                <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                                </svg>
+                                <div class="spec-content">
+                                    <div class="spec-label">Färg</div>
+                                    <div class="spec-value">4 SRM (Ljusgul)</div>
+                                </div>
+                            </div>
+                            <div class="spec-item">
+                                <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>
+                                </svg>
+                                <div class="spec-content">
+                                    <div class="spec-label">Serveringstemp</div>
+                                    <div class="spec-value">4-6°C</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="product-showcase">
+                        <div class="beer-glass floating"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Second Beer Section -->
+    <section class="section second-beer" id="second-beer">
+        <div class="container">
+            <div class="second-beer-content">
+                <div class="hero-visual">
+                    <div class="product-showcase">
+                        <div class="beer-glass floating"></div>
+                    </div>
+                </div>
+                <div class="hero-text">
+                    <div class="hero-label">Under utveckling</div>
+                    <h2 class="hero-title">MAÍZ</h2>
+                    <div class="hero-subtitle">Mexican Lager • Batch #002</div>
+                    <p class="hero-description">
+                        Inspirerad av sommarkvällar och grillning. En crisp lager där majsens sötma balanserar den tyska och amerikanska humlens karaktär. Lanseras våren 2025.
+                    </p>
+                    <div class="hero-cta">
+                        <button class="btn btn-primary" onclick="toggleSpecs('maiz')" id="maiz-btn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="m9 12 2 2 4-4"/>
+                            </svg>
+                            <span>Tekniska detaljer</span>
+                        </button>
+                        <a href="#about" class="btn btn-secondary">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="m9 18 6-6-6-6"/>
+                            </svg>
+                            Om Bryggeri58
+                        </a>
+                    </div>
+                    
+                    <!-- Specs expansion för MAÍZ -->
+                    <div class="specs-expansion" id="maiz-specs">
+                        <h3 class="specs-title">MAÍZ - Teknisk profil</h3>
+                        <div class="specs-grid">
+                            <div class="spec-item">
+                                <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                </svg>
+                                <div class="spec-content">
+                                    <div class="spec-label">Målsatt ABV</div>
+                                    <div class="spec-value">5.0%</div>
+                                </div>
+                            </div>
+                            <div class="spec-item">
+                                <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <div class="spec-content">
+                                    <div class="spec-label">Målsatt IBU</div>
+                                    <div class="spec-value">17</div>
+                                </div>
+                            </div>
+                            <div class="spec-item">
+                                <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                                </svg>
+                                <div class="spec-content">
+                                    <div class="spec-label">Färg</div>
+                                    <div class="spec-value">3 SRM (Strågul)</div>
+                                </div>
+                            </div>
+                            <div class="spec-item">
+                                <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                </svg>
+                                <div class="spec-content">
+                                    <div class="spec-label">Specialingrediens</div>
+                                    <div class="spec-value">20% Majs</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About & Contact Section -->
+    <section class="section about" id="about">
+        <div class="container">
+            <div class="about-content">
+                <h2 class="about-title">Bryggeri58</h2>
+                <p class="about-text">
+                    På Torsvikssvängen 58 experimenterar vi med öl som utmanar konventioner. Varje batch är en begränsad upplaga, utvecklad med teknisk precision och konstnärlig frihet.
+                    <br><br>
+                    Vi är inte ett kommersiellt bryggeri än. Just nu är detta en plats för provningar, experiment och community. Följ vår resa från testbryggeri till något större.
+                    <br><br>
+                    <strong>Intresserad av att prova?</strong> Kontakta oss för information om kommande provningar.
+                </p>
+
+                <div class="contact-grid">
+                    <div class="contact-card">
+                        <h3 class="contact-title">Kontakt</h3>
+                        <div class="contact-info">
+                            <p><strong>E-post:</strong><br>
+                            <a href="mailto:info@bryggeri58.se">info@bryggeri58.se</a></p>
+                            <p><strong>Instagram:</strong><br>
+                            <a href="https://instagram.com/bryggeri58" target="_blank">@bryggeri58</a></p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-card">
+                        <h3 class="contact-title">Provningslokal</h3>
+                        <div class="contact-info">
+                            <p>Bryggeri58<br>
+                            Torsvikssvängen 58<br>
+                            181 34 Lidingö<br>
+                            Sverige</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-card">
+                        <h3 class="contact-title">Följ resan</h3>
+                        <div class="contact-info">
+                            <p>Från experimentellt bryggeri till något större. Följ utvecklingen av våra batcher och få förhandstillgång till provningar.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="social-links">
+                    <a href="mailto:info@bryggeri58.se" class="social-link" aria-label="E-post">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                    </a>
+                    <a href="https://instagram.com/bryggeri58" target="_blank" class="social-link" aria-label="Instagram">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                            <path d="m16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Smooth scroll behavior
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Page indicators functionality
+        const sections = document.querySelectorAll('.section');
+        const dots = document.querySelectorAll('.page-dot');
+
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.3,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    
+                    // Update active page dot
+                    const targetId = entry.target.id;
+                    dots.forEach(dot => {
+                        dot.classList.toggle('active', dot.dataset.section === targetId);
+                    });
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => {
+            observer.observe(section);
+        });
+
+        // Page dot navigation
+        dots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                const targetSection = document.getElementById(dot.dataset.section);
+                if (targetSection) {
+                    targetSection.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Navbar scroll effect
+        const nav = document.getElementById('nav');
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            
+            if (scrollTop > 100) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Inline specs toggle functionality
+        let activeSpecs = null;
+
+        function toggleSpecs(product) {
+            const specsPanel = document.getElementById(`${product}-specs`);
+            const button = document.getElementById(`${product}-btn`);
+            const buttonText = button.querySelector('span');
+            
+            // Om samma panel är redan öppen, stäng den
+            if (activeSpecs === product) {
+                specsPanel.classList.remove('active');
+                buttonText.textContent = 'Tekniska detaljer';
+                activeSpecs = null;
+                return;
+            }
+            
+            // Stäng eventuellt öppen panel
+            if (activeSpecs) {
+                const currentPanel = document.getElementById(`${activeSpecs}-specs`);
+                const currentButton = document.getElementById(`${activeSpecs}-btn`);
+                const currentButtonText = currentButton.querySelector('span');
+                
+                currentPanel.classList.remove('active');
+                currentButtonText.textContent = 'Tekniska detaljer';
+            }
+            
+            // Öppna ny panel
+            specsPanel.classList.add('active');
+            buttonText.textContent = 'Stäng detaljer';
+            activeSpecs = product;
+            
+            // Scroll lite för att visa panelen bättre
+            setTimeout(() => {
+                specsPanel.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+            }, 300);
+        }
+
+        // Förhindra flash of unstyled content
+        window.addEventListener('load', () => {
+            document.body.style.opacity = '1';
+        });
+    </script>
+</body>
+</html>
